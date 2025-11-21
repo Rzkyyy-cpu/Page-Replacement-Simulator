@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Algoritma</title>
+    <style>
+        /* Warna Primer */
+        :root {
+            --primary: #4a90e2; /* Biru Cerah */
+            --secondary: #50e3c2; /* Hijau Teal */
+            --background: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --fault-bg: #ffeded;
+            --fault-text: #d0021b;
+            --hit-bg: #e6ffed;
+            --hit-text: #008000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        /* --- Navigation & Layout --- */
+        header {
+            background-color: var(--primary);
+            padding: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .app-title {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #ffffffd0;
+            padding: 10px 15px;
+            margin-right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        /* Penanda Aktif */
+        .nav-btn.active {
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background-color: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .nav-btn:hover:not(.active) {
+            background-color: #387ac7;
+            color: white;
+        }
+        
+        /* --- Input & Button Styling --- */
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 5px rgba(80, 227, 194, 0.5);
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: #333;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #3fe0b5;
+            transform: translateY(-2px);
+        }
+
+        .checkbox-group label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal;
+        }
+        
+        /* --- Simulation Card & Summary --- */
+        .simulation-card {
+            background: #f7f9fc;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .simulation-card h3 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 5px;
+        }
+
+        .summary {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid;
+        }
+
+        .summary.fault-summary { 
+            color: var(--fault-text);
+            background-color: var(--fault-bg);
+            border-color: var(--fault-text);
+        }
+
+        .summary.hit-summary { 
+            color: var(--hit-text);
+            background-color: var(--hit-bg);
+            border-color: var(--hit-text);
+        }
+
+        /* --- Table Styling --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th, table td {
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Highlighting Pages */
+        .fault {
+            background-color: var(--fault-bg);
+            color: var(--fault-text);
+            font-weight: bold;
+        }
+
+        .hit {
+            background-color: var(--hit-bg);
+            color: var(--hit-text);
+            font-weight: bold;
+        }
+
+        .frame-cell {
+            min-width: 30px;
+        }
+
+        /* --- Comparison Output --- */
+        #comparisonOutput {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card-bg);
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #comparisonOutput h3 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .optimal-result {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #008000;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="header-content">
+                <div class="app-title">Page Replacement Simulator</div>
+                <nav id="main-nav">
+                    <a href="index.html#home-section" class="nav-btn">Home</a>
+                    <a href="index.html#material-section" class="nav-btn">Materi</a>
+                    <a href="simulasi.html" class="nav-btn active">Simulasi</a>
+                    <a href="anggota.html" class="nav-btn">Anggota Kelompok</a>
+
+                </nav>
+            </div>
+        </header>
+        
+        <section id="simulation-page" class="page">
+            <div class="container">
+                <h1>⚙️ Jalankan Simulasi Algoritma</h1>
+                
+                <div class="input-group">
+                    <label for="algorithmSelection">Pilih Mode Simulasi:</label>
+                    <select id="algorithmSelection" onchange="updateAlgorithmCheckboxes()">
+                        <option value="all">Tampilkan Ketiga Algoritma</option>
+                        <option value="single">Pilih Satu Algoritma</option>
+                        <option value="custom">Pilih Dua Algoritma</option>
+                    </select>
+                </div>
+
+                <div id="algorithmCheckboxes" class="checkbox-group hidden">
+                    <label><input type="checkbox" name="algo" value="FIFO" checked> FIFO</label>
+                    <label><input type="checkbox" name="algo" value="LRU" checked> LRU</label>
+                    <label><input type="checkbox" name="algo" value="Optimal" checked> Optimal</label>
+                </div>
+
+                <div class="input-group">
+                    <label for="referenceString">String Referensi Halaman (Ex: 7, 0, 1, 2, 0, 3):</label>
+                    <input type="text" id="referenceString" value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2" placeholder="Contoh: 7, 0, 1, 2, 0, 3">
+                </div>
+
+                <div class="input-group">
+                    <label for="frameSize">Ukuran Bingkai Memori (Frame Size):</label>
+                    <input type="number" id="frameSize" value="3" min="1">
+                </div>
+                
+                <button onclick="runAllSimulations()">Jalankan Simulasi 🚀</button>
+
+                <div class="results">
+                    <h2 id="resultTitle" style="display:none;">Hasil Simulasi</h2>
+                    <div id="comparisonOutput">
+                        </div>
+                    <div id="simulationOutput">
+                        </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+        // script.js (Versi Tanpa Login dan tanpa localStorage)
+
+// --- UTILITAS PEMBANTU ---
+
+/**
+ * Membersihkan dan memparsing string referensi menjadi array angka.
+ */
+function parseReferenceString(str) {
+    return str.replace(/[, ]+/g, ' ')
+              .trim()
+              .split(' ')
+              .filter(n => n)
+              .map(n => parseInt(n));
+}
+
+// --- LOGIKA PILIHAN ALGORITMA (Hanya digunakan di simulasi.html) ---
+
+function updateAlgorithmCheckboxes() {
+    const selection = document.getElementById('algorithmSelection')?.value;
+    const checkboxGroup = document.getElementById('algorithmCheckboxes');
+    const checkboxes = document.getElementsByName('algo');
+    
+    // Keluar jika elemen simulasi tidak ada (berada di index.html atau anggota.html)
+    if (!selection || !checkboxGroup) return; 
+
+    // Reset semua checkbox
+    checkboxes.forEach(cb => cb.checked = false);
+
+    if (selection === 'single' || selection === 'custom') {
+        checkboxGroup.classList.remove('hidden');
+    } else {
+        // 'all'
+        checkboxGroup.classList.add('hidden');
+        checkboxes.forEach(cb => cb.checked = true);
+        return;
+    }
+    
+    // Set default checks
+    if (selection === 'single') {
+        checkboxes[0].checked = true; // FIFO
+    } else if (selection === 'custom') {
+        checkboxes[0].checked = true; // FIFO
+        checkboxes[1].checked = true; // LRU
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Jalankan logika checkbox hanya jika elemennya ada (di simulasi.html)
+    if (document.getElementById('simulation-page')) {
+        updateAlgorithmCheckboxes(); 
+        
+        const checkboxes = document.getElementsByName('algo');
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const selection = document.getElementById('algorithmSelection').value;
+                const checkedCount = Array.from(checkboxes).filter(c => c.checked).length;
+                
+                if (selection === 'single' && checkedCount > 1) {
+                    alert("Mode 'Pilih Satu Algoritma' hanya mengizinkan satu pilihan.");
+                    cb.checked = false;
+                }
+            });
+        });
+    }
+});
+
+
+// --- FUNGSI SIMULASI UTAMA (Diperlukan untuk simulasi.html) ---
+
+function simulateFIFO(refString, frameSize) { 
+    let frames = [];
+    let faultCount = 0;
+    let history = [];
+
+    for (let i = 0; i < refString.length; i++) {
+        const page = refString[i];
+        let fault = false;
+        let evicted = null;
+
+        if (frames.includes(page)) {
+            fault = false;
+        } else {
+            fault = true;
+            faultCount++;
+            if (frames.length < frameSize) {
+                frames.push(page);
+            } else {
+                evicted = frames.shift();
+                frames.push(page);
+            }
+        }
+        history.push({ page, frames: [...frames], fault, evicted });
+    }
+    const hitCount = refString.length - faultCount;
+    return { algorithm: "FIFO", faultCount, hitCount, totalAccess: refString.length, history };
+}
+
+function simulateLRU(refString, frameSize) { 
+    let frames = [];
+    let faultCount = 0;
+    let history = [];
+    let pageAccessTimes = new Map(); 
+
+    for (let i = 0; i < refString.length; i++) {
+        const page = refString[i];
+        let fault = false;
+        let evicted = null;
+
+        if (frames.includes(page)) {
+            fault = false;
+            pageAccessTimes.set(page, i);
+        } else {
+            fault = true;
+            faultCount++;
+            
+            if (frames.length < frameSize) {
+                frames.push(page);
+                pageAccessTimes.set(page, i);
+            } else {
+                let lruPage = null;
+                let minTime = Infinity;
+
+                for (const framePage of frames) {
+                    const lastUsedTime = pageAccessTimes.get(framePage);
+                    if (lastUsedTime < minTime) {
+                        minTime = lastUsedTime;
+                        lruPage = framePage;
+                    }
+                }
+
+                evicted = lruPage;
+                const lruIndex = frames.indexOf(lruPage);
+                frames[lruIndex] = page;
+                
+                pageAccessTimes.set(page, i);
+                pageAccessTimes.delete(lruPage);
+            }
+        }
+        history.push({ page, frames: [...frames], fault, evicted });
+    }
+    const hitCount = refString.length - faultCount;
+    return { algorithm: "LRU", faultCount, hitCount, totalAccess: refString.length, history };
+}
+
+function simulateOptimal(refString, frameSize) { 
+    let frames = [];
+    let faultCount = 0;
+    let history = [];
+
+    for (let i = 0; i < refString.length; i++) {
+        const page = refString[i];
+        let fault = false;
+        let evicted = null;
+
+        if (frames.includes(page)) {
+            fault = false;
+        } else {
+            fault = true;
+            faultCount++;
+
+            if (frames.length < frameSize) {
+                frames.push(page);
+            } else {
+                let optimalPage = null;
+                let maxFutureUse = -1;
+
+                for (const framePage of frames) {
+                    let nextIndex = refString.slice(i + 1).indexOf(framePage);
+                    
+                    if (nextIndex === -1) {
+                        optimalPage = framePage;
+                        break;
+                    }
+                    
+                    const futureTime = (i + 1) + nextIndex; 
+
+                    if (futureTime > maxFutureUse) {
+                        maxFutureUse = futureTime;
+                        optimalPage = framePage;
+                    }
+                }
+
+                evicted = optimalPage;
+                const optimalIndex = frames.indexOf(optimalPage);
+                frames[optimalIndex] = page;
+            }
+        }
+        history.push({ page, frames: [...frames], fault, evicted });
+    }
+    const hitCount = refString.length - faultCount;
+    return { algorithm: "Optimal", faultCount, hitCount, totalAccess: refString.length, history };
+}
+
+
+// --- FUNGSI RENDERING ---
+
+function createSimulationTable(result, frameSize) {
+    const { algorithm, faultCount, hitCount, totalAccess, history } = result;
+    
+    const faultPercentage = (faultCount / totalAccess) * 100;
+    const hitPercentage = 100 - faultPercentage;
+    const summaryClass = faultPercentage > 50 ? 'summary fault-summary' : 'summary hit-summary';
+    
+    const headerRow = `<tr>
+        <th>Langkah</th>
+        <th>Akses Halaman</th>
+        ${Array(frameSize).fill().map((_, i) => `<th>F${i+1}</th>`).join('')}
+        <th>Evicted (Dikeluarkan)</th>
+        <th>Fault/Hit</th>
+    </tr>`;
+
+    const bodyRows = history.map((step, index) => {
+        const frameCells = Array(frameSize).fill('-');
+        step.frames.forEach((val, i) => {
+            frameCells[i] = val;
+        });
+
+        const faultClass = step.fault ? 'fault' : 'hit';
+        const faultText = step.fault ? 'FAULT' : 'HIT';
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td class="page-access ${step.fault ? 'fault' : 'hit'}">${step.page}</td>
+                ${frameCells.map(val => `<td class="frame-cell">${val === '-' ? '-' : val}</td>`).join('')}
+                <td>${step.evicted === null ? '-' : step.evicted}</td>
+                <td class="${faultClass}">${faultText}</td>
+            </tr>
+        `;
+    }).join('');
+
+    return `
+        <div class="simulation-card">
+            <h3>${algorithm}</h3>
+            <table>
+                <thead>${headerRow}</thead>
+                <tbody>${bodyRows}</tbody>
+            </table>
+            <p class="${summaryClass}">
+                Total Page Faults: <strong>${faultCount}</strong> (${faultPercentage.toFixed(1)}%) | 
+                Total Page Hits: <strong>${hitCount}</strong> (${hitPercentage.toFixed(1)}%)
+            </p>
+        </div>
+    `;
+}
+
+function createComparisonSummary(results) {
+    if (results.length === 0) return '';
+    
+    let bestResult = results[0];
+    for (let i = 1; i < results.length; i++) {
+        if (results[i].faultCount < bestResult.faultCount) {
+            bestResult = results[i];
+        }
+    }
+    
+    const isTie = results.filter(r => r.faultCount === bestResult.faultCount).length > 1;
+
+    let optimalMessage = '';
+    if (isTie) {
+        const tiedAlgos = results.filter(r => r.faultCount === bestResult.faultCount).map(r => r.algorithm).join(' dan ');
+        optimalMessage = `Terdapat hasil optimal bersama antara **${tiedAlgos}** dengan ${bestResult.faultCount} Page Fault.`;
+    } else {
+        optimalMessage = `Algoritma paling optimal adalah **${bestResult.algorithm}** dengan Page Fault terendah sebanyak ${bestResult.faultCount}.`;
+    }
+
+    const summaryRows = results.map(r => `
+        <tr>
+            <td>${r.algorithm}</td>
+            <td>${r.faultCount}</td>
+            <td>${r.hitCount}</td>
+            <td>${(r.faultCount / r.totalAccess * 100).toFixed(1)}%</td>
+        </tr>
+    `).join('');
+
+    return `
+        <h3>Perbandingan Kinerja Algoritma</h3>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Algoritma</th>
+                    <th>Page Faults</th>
+                    <th>Page Hits</th>
+                    <th>% Page Faults</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${summaryRows}
+            </tbody>
+        </table>
+        <p class="optimal-result">
+            ${optimalMessage}
+        </p>
+    `;
+}
+
+function runAllSimulations() {
+    // Keluar jika elemen simulasi tidak ada
+    if (!document.getElementById('simulation-page')) return; 
+
+    const refStringInput = document.getElementById('referenceString').value;
+    const frameSizeInput = document.getElementById('frameSize').value;
+    
+    const refString = parseReferenceString(refStringInput);
+    const frameSize = parseInt(frameSizeInput);
+
+    const outputDiv = document.getElementById('simulationOutput');
+    const comparisonDiv = document.getElementById('comparisonOutput');
+    outputDiv.innerHTML = '';
+    comparisonDiv.innerHTML = '';
+    
+    const selectedAlgorithms = Array.from(document.getElementsByName('algo'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+    // Validasi
+    if (refString.some(isNaN) || refString.length === 0 || isNaN(frameSize) || frameSize < 1 || selectedAlgorithms.length === 0) {
+        outputDiv.innerHTML = '<p class="summary fault-summary">⚠️ Mohon periksa input dan pastikan minimal satu algoritma dipilih.</p>';
+        document.getElementById('resultTitle').style.display = 'none';
+        return;
+    }
+    
+    document.getElementById('resultTitle').style.display = 'block';
+
+    const results = [];
+    if (selectedAlgorithms.includes('FIFO')) {
+        results.push(simulateFIFO(refString, frameSize));
+    }
+    if (selectedAlgorithms.includes('LRU')) {
+        results.push(simulateLRU(refString, frameSize));
+    }
+    if (selectedAlgorithms.includes('Optimal')) {
+        results.push(simulateOptimal(refString, frameSize));
+    }
+
+    // Tampilkan Ringkasan Perbandingan
+    comparisonDiv.innerHTML = createComparisonSummary(results);
+
+    // Tampilkan Hasil Detail
+    results.forEach(result => {
+        outputDiv.innerHTML += createSimulationTable(result, frameSize);
+    });
+}
+    </script>
+</body>
+</html>
